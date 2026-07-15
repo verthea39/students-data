@@ -18,18 +18,61 @@
 
     <!-- jsPDF and AutoTable for PDF Export -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script>window.jsPDF = window.jspdf.jsPDF;</script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
-  <script type="module" crossorigin src="/assets/index-C_JoyTDb.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-Diq5zT_H.css">
+  <script type="module" crossorigin src="/assets/index-GYysXss5.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-TmNiz9QT.css">
 </head>
 
 <body>
+
+    <!-- 0. LOGIN APP -->
+    <div id="login-app" class="login-layout">
+        <div class="login-card">
+            <div class="login-header">
+                <i class="fa-solid fa-book-quran logo-icon"></i>
+                <h2>Darul Quran Academy</h2>
+                <p>Please sign in to access your dashboard</p>
+            </div>
+            
+            <form id="login-form" class="login-form active">
+                <div class="form-group">
+                    <label for="login-email">Email / Username</label>
+                    <div class="input-with-icon">
+                        <i class="fa-solid fa-envelope"></i>
+                        <input type="text" id="login-email" placeholder="admin@example.com" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <div class="input-with-icon">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" id="login-password" placeholder="••••••••" required>
+                    </div>
+                </div>
+
+                <div id="login-error" class="login-error d-none">
+                    Invalid credentials. Please try again.
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-block" id="login-submit-btn">
+                    <span>Sign In</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </form>
+            
+            <div class="login-footer">
+                <p>For support, contact your administrator.</p>
+            </div>
+        </div>
+    </div>
 
     <!-- 1. TEACHER / ADMIN APP -->
     <div id="teacher-app" class="dashboard-layout">
         <!-- Sidebar Navigation -->
         <aside class="sidebar" id="sidebar-admin">
-            <div class="sidebar-header" style="cursor: pointer;" onclick="window.location.reload();" title="Refresh Page">
+            <div class="sidebar-header" class="cursor-pointer" onclick="window.location.reload();" title="Refresh Page">
                 <i class="fa-solid fa-book-quran logo-icon"></i>
                 <h2>Darul Quran Academy</h2>
                 <button class="close-sidebar d-md-none" id="close-sidebar-admin" aria-label="Close Sidebar" onclick="event.stopPropagation();"><i class="fa-solid fa-times"></i></button>
@@ -53,6 +96,7 @@
             </nav>
             <div class="sidebar-footer">
                 <a href="#" class="nav-item switch-role-btn" data-role="student"><i class="fa-solid fa-user-graduate"></i> View as Student</a>
+                <a href="#" class="nav-item switch-role-btn" data-role="logout" class="text-danger"><i class="fa-solid fa-arrow-right-from-bracket"></i> Sign Out</a>
             </div>
         </aside>
 
@@ -86,13 +130,7 @@
                                 <p id="dash-present">0</p>
                             </div>
                         </div>
-                        <div class="stat-card">
-                            <div class="stat-icon gold"><i class="fa-solid fa-book-open"></i></div>
-                            <div class="stat-details">
-                                <h3>Total Logs</h3>
-                                <p id="dash-logs">0</p>
-                            </div>
-                        </div>
+
                         <div class="stat-card">
                             <div class="stat-icon purple"><i class="fa-solid fa-star"></i></div>
                             <div class="stat-details">
@@ -112,10 +150,10 @@
 
                 <!-- Students View -->
                 <div id="students-view" class="view-section d-none">
-                    <div class="section-header" style="display: flex; justify-content: space-between; align-items: center;">
-                        <h2 style="margin: 0;">Student Directory</h2>
-                        <div style="display: flex; gap: 10px; align-items: center;">
-                            <select id="filter-students-batch" class="form-control" style="width: auto;" title="Filter by Batch">
+                    <div class="section-header flex-between-center">
+                        <h2 class="m-0">Student Directory</h2>
+                        <div class="flex-center-gap">
+                            <select id="filter-students-batch" class="form-control w-auto" title="Filter by Batch">
                                 <option value="All">All Batches</option>
                                 <option value="1st Batch">1st Batch</option>
                                 <option value="2nd Batch">2nd Batch</option>
@@ -149,8 +187,8 @@
                     </div>
                     <div class="section-header attendance-header">
                         <div>
-                            <h2 class="attendance-title" id="attendance-title-text" style="display: inline-block; margin-right: 15px;">Attendance</h2>
-                            <select id="filter-attendance-batch" class="form-control" style="width: auto; display: inline-block; vertical-align: middle;" title="Filter by Batch">
+                            <h2 class="attendance-title" id="attendance-title-text" class="d-inline-block mr-15">Attendance</h2>
+                            <select id="filter-attendance-batch" class="form-control w-auto d-inline-block v-align-middle" title="Filter by Batch">
                                 <option value="All">All Batches</option>
                                 <option value="1st Batch">1st Batch</option>
                                 <option value="2nd Batch">2nd Batch</option>
@@ -165,9 +203,14 @@
                             </div>
                         </div>
 
-                        <div id="attendance-export-container" class="d-none" style="display: flex; gap: 10px;">
-                            <button class="btn btn-secondary-outline" id="export-attendance-csv"><i class="fa-solid fa-file-csv"></i> CSV</button>
-                            <button class="btn btn-primary" id="export-attendance-pdf"><i class="fa-solid fa-file-pdf"></i> PDF</button>
+                        <div id="attendance-export-container" class="d-none flex-gap-10">
+                            <div class="dropdown">
+                                <button class="btn btn-primary"><i class="fa-solid fa-download"></i> Download <i class="fa-solid fa-chevron-down" style="font-size: 0.8em; margin-left: 5px;"></i></button>
+                                <div class="dropdown-content">
+                                    <button id="export-attendance-csv"><i class="fa-solid fa-file-csv" style="color: #10b981; width: 20px;"></i> CSV File</button>
+                                    <button id="export-attendance-pdf"><i class="fa-solid fa-file-pdf" style="color: #ef4444; width: 20px;"></i> PDF File</button>
+                                </div>
+                            </div>
                         </div>
                     </div>
                     <div class="glass-panel no-padding">
@@ -196,35 +239,44 @@
                     </div>
                     <div class="section-header d-flex justify-between align-center">
                         <div>
-                            <h2 id="log-title-text" style="display: inline-block; margin-right: 15px;">Hifz Daily Log</h2>
+                            <h2 id="log-title-text" class="d-inline-block mr-15">Hifz Daily Log</h2>
                         </div>
                         <div class="d-flex align-center gap-10">
+                            <div id="log-export-container" class="d-none flex-gap-10">
+                                <div class="dropdown">
+                                    <button class="btn btn-primary"><i class="fa-solid fa-download"></i> Download <i class="fa-solid fa-chevron-down" style="font-size: 0.8em; margin-left: 5px;"></i></button>
+                                    <div class="dropdown-content">
+                                        <button id="export-log-csv"><i class="fa-solid fa-file-csv" style="color: #10b981; width: 20px;"></i> CSV File</button>
+                                        <button id="export-log-pdf"><i class="fa-solid fa-file-pdf" style="color: #ef4444; width: 20px;"></i> PDF File</button>
+                                    </div>
+                                </div>
+                            </div>
                             <input type="date" id="daily-log-date" class="form-control w-auto" title="Select date for daily log">
                             <input type="date" id="daily-log-week" class="form-control w-auto d-none" title="Select week">
                             <input type="date" id="daily-log-month" class="form-control w-auto d-none" title="Select month">
                         </div>
                     </div>
                     
-                    <div id="daily-log-stats-container" class="stats-grid mb-20" style="grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 15px;">
-                        <div class="stat-card" style="padding: 15px; min-height: auto;">
-                            <div class="stat-icon emerald" style="width: 35px; height: 35px; font-size: 1rem;"><i class="fa-solid fa-book-open"></i></div>
+                    <div id="daily-log-stats-container" class="stats-grid mb-20 stats-grid-small">
+                        <div class="stat-card stat-card-small">
+                            <div class="stat-icon emerald" class="stat-icon-small"><i class="fa-solid fa-book-open"></i></div>
                             <div class="stat-details">
-                                <h3 style="font-size: 0.8rem;">Sabaq Done</h3>
-                                <p id="stat-sabaq-count" style="font-size: 1.2rem; font-weight: 700;">0/0</p>
+                                <h3 class="text-sm">Sabaq Done</h3>
+                                <p id="stat-sabaq-count" class="text-xl-bold">0/0</p>
                             </div>
                         </div>
-                        <div class="stat-card" style="padding: 15px; min-height: auto;">
-                            <div class="stat-icon blue" style="width: 35px; height: 35px; font-size: 1rem;"><i class="fa-solid fa-book-quran"></i></div>
+                        <div class="stat-card stat-card-small">
+                            <div class="stat-icon blue" class="stat-icon-small"><i class="fa-solid fa-book-quran"></i></div>
                             <div class="stat-details">
-                                <h3 style="font-size: 0.8rem;">Sabaqi Done</h3>
-                                <p id="stat-sabaqi-count" style="font-size: 1.2rem; font-weight: 700;">0/0</p>
+                                <h3 class="text-sm">Sabaqi Done</h3>
+                                <p id="stat-sabaqi-count" class="text-xl-bold">0/0</p>
                             </div>
                         </div>
-                        <div class="stat-card" style="padding: 15px; min-height: auto;">
-                            <div class="stat-icon purple" style="width: 35px; height: 35px; font-size: 1rem;"><i class="fa-solid fa-check-double"></i></div>
+                        <div class="stat-card stat-card-small">
+                            <div class="stat-icon purple" class="stat-icon-small"><i class="fa-solid fa-check-double"></i></div>
                             <div class="stat-details">
-                                <h3 style="font-size: 0.8rem;">Clear Done</h3>
-                                <p id="stat-manzil-count" style="font-size: 1.2rem; font-weight: 700;">0/0</p>
+                                <h3 class="text-sm">Clear Done</h3>
+                                <p id="stat-manzil-count" class="text-xl-bold">0/0</p>
                             </div>
                         </div>
                     </div>
@@ -243,13 +295,6 @@
                                 <!-- Rendered dynamically -->
                             </tbody>
                         </table>
-                        <div class="mt-20 d-flex gap-10">
-
-                            <div id="log-export-container" class="d-none" style="display: flex; gap: 10px; flex: 1;">
-                                <button class="btn btn-secondary-outline" id="export-log-csv" style="flex:1"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
-                                <button class="btn btn-primary" id="export-log-pdf" style="flex:1"><i class="fa-solid fa-file-pdf"></i> Export PDF</button>
-                            </div>
-                        </div>
                     </div>
                 </div>
 
@@ -270,8 +315,6 @@
                                 </tr>
                             </thead>
                             <tbody id="leaderboard-tbody"></tbody>
-                        </table>
-                    </div>
                 </div>
             </div>
         </main>
@@ -281,7 +324,7 @@
     <div id="student-app" class="dashboard-layout d-none">
         <!-- Sidebar Navigation -->
         <aside class="sidebar" id="sidebar-student">
-            <div class="sidebar-header" style="cursor: pointer;" onclick="window.location.reload();" title="Refresh Page">
+            <div class="sidebar-header" class="cursor-pointer" onclick="window.location.reload();" title="Refresh Page">
                 <i class="fa-solid fa-book-quran logo-icon"></i>
                 <h2>Darul Quran Academy</h2>
                 <button class="close-sidebar d-md-none" id="close-sidebar-student" aria-label="Close Sidebar" onclick="event.stopPropagation();"><i class="fa-solid fa-times"></i></button>
