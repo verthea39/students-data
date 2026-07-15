@@ -150,13 +150,7 @@ if (loginForm) {
         submitBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i><span> Signing in...</span>';
 
         try {
-            // Always allow demo credentials to pass
-            if (email === 'admin@example.com' && password === 'admin123') {
-                AppState.user = { role: 'admin', name: 'Ustad. Shameer' };
-            } else if (email === 'student@example.com' && password === 'student123') {
-                const topStudent = AppState.students[0];
-                AppState.user = { role: 'student', id: topStudent ? topStudent.id : 'STU-001', name: topStudent ? topStudent.name : 'Student' };
-            } else if (isSupabaseConfigured()) {
+            if (isSupabaseConfigured()) {
                 const { data, error } = await supabase.auth.signInWithPassword({
                     email: email,
                     password: password,
@@ -165,6 +159,12 @@ if (loginForm) {
                 if (error) throw error;
                 
                 AppState.user = { role: 'admin', name: data.user.email.split('@')[0], id: data.user.id };
+            } else if (email === 'admin@example.com' && password === 'admin123') {
+                // Allow demo credentials only if Supabase is not configured
+                AppState.user = { role: 'admin', name: 'Ustad. Shameer' };
+            } else if (email === 'student@example.com' && password === 'student123') {
+                const topStudent = AppState.students[0];
+                AppState.user = { role: 'student', id: topStudent ? topStudent.id : 'STU-001', name: topStudent ? topStudent.name : 'Student' };
             } else {
                 throw new Error("Invalid credentials. Please try again.");
             }
@@ -472,12 +472,14 @@ const renderAttendanceView = () => {
                     const existingLogIdx = AppState.logs.findIndex(l => l.studentId === student.id && l.date?.startsWith(contextDate));
                     
                     if (existingLogIdx >= 0) {
+                        const oldVal = AppState.logs[existingLogIdx].attendance;
                         AppState.logs[existingLogIdx].attendance = val;
                         if (isSupabaseConfigured()) {
-                            try {
-                                const { error } = await supabase.from('logs').update({ attendance: val }).eq('id', AppState.logs[existingLogIdx].id);
-                                if (error) console.error("Supabase update error:", error);
-                            } catch(e) { console.error("Supabase network error:", e); }
+                            const { error } = await supabase.from('logs').update({ attendance: val }).eq('id', AppState.logs[existingLogIdx].id);
+                            if (error) {
+                                AppState.logs[existingLogIdx].attendance = oldVal; // Revert on failure
+                                throw error;
+                            }
                         }
                     } else if (val !== '') {
                         const newId = `LOG-${Date.now()}-${Math.floor(Math.random()*10000)}`;
@@ -492,23 +494,22 @@ const renderAttendanceView = () => {
                             manzil: '',
                             remarks: ''
                         };
-                        AppState.logs.push(newLog);
+                        
                         if (isSupabaseConfigured()) {
-                            try {
-                                const { error } = await supabase.from('logs').insert([{
-                                    id: newLog.id,
-                                    student_id: newLog.studentId,
-                                    date: newLog.date,
-                                    attendance: newLog.attendance,
-                                    sabaq: newLog.sabaq,
-                                    rating: newLog.rating,
-                                    sabaqi: newLog.sabaqi,
-                                    manzil: newLog.manzil,
-                                    remarks: newLog.remarks
-                                }]);
-                                if (error) console.error("Supabase insert error:", error);
-                            } catch(e) { console.error("Supabase network error:", e); }
+                            const { error } = await supabase.from('logs').insert([{
+                                id: newLog.id,
+                                student_id: newLog.studentId,
+                                date: newLog.date,
+                                attendance: newLog.attendance,
+                                sabaq: newLog.sabaq,
+                                rating: newLog.rating,
+                                sabaqi: newLog.sabaqi,
+                                manzil: newLog.manzil,
+                                remarks: newLog.remarks
+                            }]);
+                            if (error) throw error;
                         }
+                        AppState.logs.push(newLog);
                     }
                     
                     await saveState();
