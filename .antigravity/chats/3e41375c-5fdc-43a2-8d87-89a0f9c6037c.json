@@ -1,0 +1,33 @@
+{
+  "sessionId": "3e41375c-5fdc-43a2-8d87-89a0f9c6037c",
+  "name": "Students Data",
+  "createdAt": "2026-07-14T12:01:58.539Z",
+  "filename": "3e41375c-5fdc-43a2-8d87-89a0f9c6037c.json",
+  "geminiStarted": true,
+  "messages": [
+    {
+      "id": "a1d3e6af-5b05-441a-850b-f3c41d5fc212",
+      "role": "user",
+      "content": "When i click Name Darul Quran Academy make refresh option enable",
+      "status": "pending",
+      "model": "gemini-2.5-flash",
+      "client_type": "gemini-bridge",
+      "parent_message_id": null,
+      "created_at": "2026-07-14T12:04:18.391+00:00",
+      "sender": "ios",
+      "is_cancelled": false
+    },
+    {
+      "id": "5f51e455-9f9a-4cba-bd25-ae85ff43e99d",
+      "role": "agent",
+      "content": "node:internal/modules/cjs/loader:1520\r\n  throw err;\r\n  ^\r\n\r\nError: Cannot find module 'C:\\Users\\lenovo\\Desktop\\Web\\Students Data\\node_modules\\npm\\bin\\npm-prefix.js'\r\n    at Module._resolveFilename (node:internal/modules/cjs/loader:1517:15)\r\n    at wrapResolveFilename (node:internal/modules/cjs/loader:1071:27)\r\n    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1095:10)\r\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1122:12)\r\n    at Module._load (node:internal/modules/cjs/loader:1294:5)\r\n    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\r\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\r\n    at node:internal/main/run_main_module:33:47 {\r\n  code: 'MODULE_NOT_FOUND',\r\n  requireStack: []\r\n}\r\n\r\nNode.js v24.18.0\r\nnode:internal/modules/cjs/loader:1520\r\n  throw err;\r\n  ^\r\n\r\nError: Cannot find module 'C:\\Users\\lenovo\\Desktop\\Web\\Students Data\\node_modules\\npm\\bin\\npx-cli.js'\r\n    at Module._resolveFilename (node:internal/modules/cjs/loader:1517:15)\r\n    at wrapResolveFilename (node:internal/modules/cjs/loader:1071:27)\r\n    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1095:10)\r\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1122:12)\r\n    at Module._load (node:internal/modules/cjs/loader:1294:5)\r\n    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\r\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\r\n    at node:internal/main/run_main_module:33:47 {\r\n  code: 'MODULE_NOT_FOUND',\r\n  requireStack: []\r\n}\r\n\r\nNode.js v24.18.0",
+      "status": "error",
+      "model": "gemini-2.5-flash",
+      "client_type": "gemini-bridge",
+      "parent_message_id": "a1d3e6af-5b05-441a-850b-f3c41d5fc212",
+      "created_at": "2026-07-14T12:04:18.716Z",
+      "sender": "macOS",
+      "is_cancelled": false
+    }
+  ]
+}

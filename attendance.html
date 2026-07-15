@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Attendance CRM</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Styles -->
+    <link rel="stylesheet" href="attendance.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                <h2>Attendance CRM</h2>
+            </div>
+            
+            <div class="sidebar-section">
+                <h3>Directory Management</h3>
+                <form id="add-member-form" class="add-member-form">
+                    <input type="text" id="member-id" placeholder="ID (e.g., EMP-01)" required>
+                    <input type="text" id="member-name" placeholder="Full Name" required>
+                    <input type="text" id="member-role" placeholder="Functional Role" required>
+                    <button type="submit" class="btn-primary">Register Member</button>
+                </form>
+            </div>
+
+            <div class="sidebar-section directory-list-section">
+                <h3>Current Members</h3>
+                <ul id="directory-list" class="directory-list">
+                    <!-- Populated by JS -->
+                </ul>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Tabs Navigation -->
+            <header class="top-nav">
+                <div class="tabs">
+                    <button class="tab-btn active" data-target="check-in-view"><i class="fa-solid fa-clipboard-user"></i> Check-In</button>
+                    <button class="tab-btn" data-target="logs-view"><i class="fa-solid fa-chart-line"></i> Logs & Analytics</button>
+                </div>
+            </header>
+
+            <div class="views-container">
+                <!-- Check-In Tab -->
+                <div id="check-in-view" class="view active">
+                    <div class="view-header">
+                        <h2>Daily Check-In Roster</h2>
+                        <div class="date-picker-container">
+                            <label for="date-context"><i class="fa-regular fa-calendar"></i> Context Date</label>
+                            <input type="date" id="date-context" class="date-context-picker">
+                        </div>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table class="roster-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Role</th>
+                                    <th>Attendance Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="roster-tbody">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Logs & Analytics Tab -->
+                <div id="logs-view" class="view">
+                    <div class="view-header">
+                        <h2>Intelligence Deck & Reporting</h2>
+                    </div>
+
+                    <!-- Live Summary Analytics -->
+                    <div class="analytics-cards">
+                        <div class="card">
+                            <div class="card-icon"><i class="fa-solid fa-list-check"></i></div>
+                            <div class="card-content">
+                                <h3>Total Historical Logs</h3>
+                                <p id="stat-total-logs">0</p>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-icon success"><i class="fa-solid fa-building-user"></i></div>
+                            <div class="card-content">
+                                <h3>On-Site Presence Count</h3>
+                                <p id="stat-onsite">0</p>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-icon info"><i class="fa-solid fa-laptop-house"></i></div>
+                            <div class="card-content">
+                                <h3>Remote Work Count</h3>
+                                <p id="stat-remote">0</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Master Log Auditor -->
+                    <div class="table-container mt-2">
+                        <h3>Master Log Auditor</h3>
+                        <table class="logs-table">
+                            <thead>
+                                <tr>
+                                    <th>Log Timestamp</th>
+                                    <th>Date Context</th>
+                                    <th>Member ID</th>
+                                    <th>Member Name</th>
+                                    <th>Status Recorded</th>
+                                </tr>
+                            </thead>
+                            <tbody id="logs-tbody">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="attendance.js"></script>
+</body>
+</html>

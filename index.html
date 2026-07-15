@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuranTrack Hifz Data</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="tracker.css">
+
+    <!-- jsPDF and AutoTable for PDF Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script>window.jsPDF = window.jspdf.jsPDF;</script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+</head>
+
+<body>
+
+    <!-- 0. LOGIN APP -->
+    <div id="login-app" class="login-layout">
+        <div class="login-card">
+            <div class="login-header">
+                <i class="fa-solid fa-book-quran logo-icon"></i>
+                <h2>Darul Quran Academy</h2>
+                <p>Please sign in to access your dashboard</p>
+            </div>
+            
+            <form id="login-form" class="login-form active">
+                <div class="form-group">
+                    <label for="login-email">Email / Username</label>
+                    <div class="input-with-icon">
+                        <i class="fa-solid fa-envelope"></i>
+                        <input type="text" id="login-email" placeholder="admin@example.com" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <div class="input-with-icon">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" id="login-password" placeholder="••••••••" required>
+                    </div>
+                </div>
+
+                <div id="login-error" class="login-error d-none">
+                    Invalid credentials. Please try again.
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-block" id="login-submit-btn">
+                    <span>Sign In</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </form>
+            
+            <div class="login-footer">
+                <p>For support, contact your administrator.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 1. TEACHER / ADMIN APP -->
+    <div id="teacher-app" class="dashboard-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar-admin">
+            <div class="sidebar-header" class="cursor-pointer" onclick="window.location.reload();" title="Refresh Page">
+                <i class="fa-solid fa-book-quran logo-icon"></i>
+                <h2>Darul Quran Academy</h2>
+                <button class="close-sidebar d-md-none" id="close-sidebar-admin" aria-label="Close Sidebar" onclick="event.stopPropagation();"><i class="fa-solid fa-times"></i></button>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#dashboard" class="nav-item active" data-target="dashboard-view">
+                    <i class="fa-solid fa-chart-pie"></i> Overview
+                </a>
+                <a href="#attendance" class="nav-item" data-target="attendance-view">
+                    <i class="fa-solid fa-clipboard-user"></i> Attendance
+                </a>
+                <a href="#daily-log" class="nav-item" data-target="log-view">
+                    <i class="fa-solid fa-pen-to-square"></i> Hifz Daily Log
+                </a>
+                <a href="#leaderboard" class="nav-item" data-target="leaderboard-view">
+                    <i class="fa-solid fa-trophy"></i> Leaderboard
+                </a>
+                <a href="#students" class="nav-item" data-target="students-view">
+                    <i class="fa-solid fa-users"></i> Students
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="#" class="nav-item switch-role-btn" data-role="student"><i class="fa-solid fa-user-graduate"></i> View as Student</a>
+                <a href="#" class="nav-item switch-role-btn" data-role="logout" class="text-danger"><i class="fa-solid fa-arrow-right-from-bracket"></i> Sign Out</a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="top-header">
+                <div class="header-left">
+                    <button class="menu-toggle" id="menu-toggle-admin" aria-label="Toggle Sidebar Menu"><i class="fa-solid fa-bars"></i></button>
+                    <h1 id="page-title-admin">Overview</h1>
+                </div>
+
+            </header>
+
+            <!-- Views Container -->
+            <div class="views-container">
+                <!-- Dashboard View -->
+                <div id="dashboard-view" class="view-section active">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon emerald"><i class="fa-solid fa-users"></i></div>
+                            <div class="stat-details">
+                                <h3>Total Students</h3>
+                                <p id="dash-total-students">40</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon blue"><i class="fa-solid fa-check-circle"></i></div>
+                            <div class="stat-details">
+                                <h3>Present Today</h3>
+                                <p id="dash-present">0</p>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon purple"><i class="fa-solid fa-star"></i></div>
+                            <div class="stat-details">
+                                <h3>Top Performer</h3>
+                                <p id="dash-top-student">-</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="dashboard-charts">
+                        <div class="chart-container">
+                            <h3>Recent Logs Overview</h3>
+                            <div class="recent-logs-list" id="recent-logs-list"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Students View -->
+                <div id="students-view" class="view-section d-none">
+                    <div class="section-header flex-between-center">
+                        <h2 class="m-0">Student Directory</h2>
+                        <div class="flex-center-gap">
+                            <select id="filter-students-batch" class="form-control w-auto" title="Filter by Batch">
+                                <option value="All">All Batches</option>
+                                <option value="1st Batch">1st Batch</option>
+                                <option value="2nd Batch">2nd Batch</option>
+                                <option value="3rd Batch">3rd Batch</option>
+                                <option value="Hifz">Hifz</option>
+                            </select>
+                            <button class="btn btn-primary" id="add-student-btn"><i class="fa-solid fa-plus"></i> Add Student</button>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Current Juz</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="students-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Attendance View -->
+                <div id="attendance-view" class="view-section d-none">
+                    <div class="view-mode-toggle d-flex mt-20 gap-10 mb-20">
+                        <button class="btn btn-primary btn-sm attendance-view-btn" data-mode="daily">Daily</button>
+                        <button class="btn btn-secondary-outline btn-sm attendance-view-btn" data-mode="weekly">Weekly</button>
+                        <button class="btn btn-secondary-outline btn-sm attendance-view-btn" data-mode="monthly">Monthly</button>
+                    </div>
+                    <div class="section-header attendance-header">
+                        <div>
+                            <h2 class="attendance-title" id="attendance-title-text" class="d-inline-block mr-15">Attendance</h2>
+                            <select id="filter-attendance-batch" class="form-control w-auto d-inline-block v-align-middle" title="Filter by Batch">
+                                <option value="All">All Batches</option>
+                                <option value="1st Batch">1st Batch</option>
+                                <option value="2nd Batch">2nd Batch</option>
+                                <option value="3rd Batch">3rd Batch</option>
+                                <option value="Hifz">Hifz</option>
+                            </select>
+                            <div class="attendance-date-container">
+                                <label for="attendance-date" class="attendance-date-label"><i class="fa-regular fa-calendar"></i> Context Date:</label>
+                                <input type="date" id="attendance-date" class="form-control attendance-date-input" title="Context Date">
+                                <input type="date" id="attendance-week" class="form-control attendance-date-input d-none" title="Context Week">
+                                <input type="date" id="attendance-month" class="form-control attendance-date-input d-none" title="Context Month">
+                            </div>
+                        </div>
+
+                        <div id="attendance-export-container" class="d-none flex-gap-10">
+                            <div class="dropdown">
+                                <button class="btn btn-primary"><i class="fa-solid fa-download"></i> Download <i class="fa-solid fa-chevron-down" style="font-size: 0.8em; margin-left: 5px;"></i></button>
+                                <div class="dropdown-content">
+                                    <button id="export-attendance-csv"><i class="fa-solid fa-file-csv" style="color: #10b981; width: 20px;"></i> CSV File</button>
+                                    <button id="export-attendance-pdf"><i class="fa-solid fa-file-pdf" style="color: #ef4444; width: 20px;"></i> PDF File</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="glass-panel no-padding">
+                        <div class="table-responsive">
+                            <table class="data-table" id="attendance-table">
+                                <thead id="attendance-thead">
+                                    <tr>
+                                        <th>Student</th>
+                                        <th>Attendance Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="attendance-tbody">
+                                    <!-- Rendered dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Daily Log View -->
+                <div id="log-view" class="view-section d-none">
+                    <div class="view-mode-toggle d-flex mt-20 gap-10 mb-20">
+                        <button class="btn btn-primary btn-sm log-view-btn" data-mode="daily">Daily</button>
+                        <button class="btn btn-secondary-outline btn-sm log-view-btn" data-mode="weekly">Weekly</button>
+                        <button class="btn btn-secondary-outline btn-sm log-view-btn" data-mode="monthly">Monthly</button>
+                    </div>
+                    <div class="section-header d-flex justify-between align-center">
+                        <div>
+                            <h2 id="log-title-text" class="d-inline-block mr-15">Hifz Daily Log</h2>
+                        </div>
+                        <div class="d-flex align-center gap-10">
+                            <div id="log-export-container" class="d-none flex-gap-10">
+                                <div class="dropdown">
+                                    <button class="btn btn-primary"><i class="fa-solid fa-download"></i> Download <i class="fa-solid fa-chevron-down" style="font-size: 0.8em; margin-left: 5px;"></i></button>
+                                    <div class="dropdown-content">
+                                        <button id="export-log-csv"><i class="fa-solid fa-file-csv" style="color: #10b981; width: 20px;"></i> CSV File</button>
+                                        <button id="export-log-pdf"><i class="fa-solid fa-file-pdf" style="color: #ef4444; width: 20px;"></i> PDF File</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <input type="date" id="daily-log-date" class="form-control w-auto" title="Select date for daily log">
+                            <input type="date" id="daily-log-week" class="form-control w-auto d-none" title="Select week">
+                            <input type="date" id="daily-log-month" class="form-control w-auto d-none" title="Select month">
+                        </div>
+                    </div>
+                    
+                    <div id="daily-log-stats-container" class="stats-grid mb-20 stats-grid-small">
+                        <div class="stat-card stat-card-small">
+                            <div class="stat-icon emerald" class="stat-icon-small"><i class="fa-solid fa-book-open"></i></div>
+                            <div class="stat-details">
+                                <h3 class="text-sm">Sabaq Done</h3>
+                                <p id="stat-sabaq-count" class="text-xl-bold">0/0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card stat-card-small">
+                            <div class="stat-icon blue" class="stat-icon-small"><i class="fa-solid fa-book-quran"></i></div>
+                            <div class="stat-details">
+                                <h3 class="text-sm">Sabaqi Done</h3>
+                                <p id="stat-sabaqi-count" class="text-xl-bold">0/0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card stat-card-small">
+                            <div class="stat-icon purple" class="stat-icon-small"><i class="fa-solid fa-check-double"></i></div>
+                            <div class="stat-details">
+                                <h3 class="text-sm">Clear Done</h3>
+                                <p id="stat-manzil-count" class="text-xl-bold">0/0</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="log-table-container glass-panel">
+                        <table class="data-table">
+                            <thead id="log-thead">
+                                <tr>
+                                    <th>Student</th>
+                                    <th class="text-center">Sabaq</th>
+                                    <th class="text-center">Sabaqi</th>
+                                    <th class="text-center">Clear</th>
+                                </tr>
+                            </thead>
+                            <tbody id="daily-log-tbody">
+                                <!-- Rendered dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Leaderboard View -->
+                <div id="leaderboard-view" class="view-section d-none">
+                    <div class="section-header">
+                        <h2>Top Students</h2>
+                    </div>
+                    <div class="leaderboard-podium" id="leaderboard-podium"></div>
+                    <div class="leaderboard-list">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>Student</th>
+                                    <th>Score</th>
+                                    <th>Recent Grade</th>
+                                </tr>
+                            </thead>
+                            <tbody id="leaderboard-tbody"></tbody>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 2. STUDENT APP -->
+    <div id="student-app" class="dashboard-layout d-none">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar-student">
+            <div class="sidebar-header" class="cursor-pointer" onclick="window.location.reload();" title="Refresh Page">
+                <i class="fa-solid fa-book-quran logo-icon"></i>
+                <h2>Darul Quran Academy</h2>
+                <button class="close-sidebar d-md-none" id="close-sidebar-student" aria-label="Close Sidebar" onclick="event.stopPropagation();"><i class="fa-solid fa-times"></i></button>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#my-progress" class="nav-item active" data-target="student-my-progress">
+                    <i class="fa-solid fa-user"></i> My Progress
+                </a>
+                <a href="#my-leaderboard" class="nav-item" data-target="student-leaderboard-view">
+                    <i class="fa-solid fa-trophy"></i> Leaderboard
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="#" class="nav-item switch-role-btn" data-role="admin"><i class="fa-solid fa-chalkboard-user"></i> Back to Admin</a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="top-header">
+                <div class="header-left">
+                    <button class="menu-toggle" id="menu-toggle-student" aria-label="Toggle Sidebar Menu"><i class="fa-solid fa-bars"></i></button>
+                    <h1 id="page-title-student">My Progress</h1>
+                </div>
+
+            </header>
+
+            <!-- Views Container -->
+            <div class="views-container">
+                <!-- My Progress View -->
+                <div id="student-my-progress" class="view-section active">
+                    <div class="student-info-header bg-gradient mb-24">
+                        <div>
+                            <h2 class="m-0" id="stu-dash-name">Name</h2>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-sm text-muted">Total Score</div>
+                            <strong class="text-lg" id="stu-dash-score">0</strong>
+                        </div>
+                    </div>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon emerald"><i class="fa-solid fa-book-quran"></i></div>
+                            <div class="stat-details">
+                                <h3>Current Juz</h3>
+                                <p id="stu-dash-juz">1</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon gold"><i class="fa-solid fa-award"></i></div>
+                            <div class="stat-details">
+                                <h3>Recent Grade</h3>
+                                <p id="stu-dash-grade">-</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon blue"><i class="fa-solid fa-calendar-check"></i></div>
+                            <div class="stat-details">
+                                <h3>Attendance Rate</h3>
+                                <p id="stu-dash-attendance">100%</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-charts">
+                        <div class="chart-container">
+                            <h3>My Recent Logs</h3>
+                            <div class="recent-logs-list" id="stu-recent-logs-list"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Leaderboard View (Student POV) -->
+                <div id="student-leaderboard-view" class="view-section d-none">
+                    <div class="section-header">
+                        <h2>Top Students</h2>
+                    </div>
+                    <div class="leaderboard-podium" id="stu-leaderboard-podium"></div>
+                    <div class="leaderboard-list">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>Student</th>
+                                    <th>Score</th>
+                                </tr>
+                            </thead>
+                            <tbody id="stu-leaderboard-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Detailed Student Profile View -->
+                <div id="student-profile-view" class="view-section d-none">
+                    <div class="profile-top-bar">
+                        <button class="btn btn-ghost profile-back-btn" id="back-to-directory-btn"><i class="fa-solid fa-chevron-left"></i> Student profile</button>
+                        <div class="profile-actions">
+                            <select class="form-control profile-status-select" title="Status" aria-label="Status"><option>Studying</option></select>
+                            <button class="btn btn-primary profile-action-btn"><i class="fa-solid fa-book-open profile-action-icon"></i> Add course</button>
+                            <button class="btn btn-secondary-outline profile-action-btn" id="profile-edit-btn"><i class="fa-solid fa-pen profile-action-icon"></i> Edit</button>
+                            <button class="btn btn-ghost text-primary text-sm profile-info-btn"><i class="fa-solid fa-circle-info"></i> Bank Info</button>
+                        </div>
+                    </div>
+
+                    <div class="profile-header-card">
+                        <div class="profile-avatar-area">
+                            <img src="" id="profile-detail-avatar" alt="Avatar" class="profile-avatar-img">
+                            <div class="profile-rating">
+                                <strong class="profile-rating-score" id="profile-detail-rating">9,7</strong>
+                                <div class="profile-rating-stars">
+                                    <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-regular fa-star star-empty"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="profile-info-grid">
+                            <div class="info-label">Name:</div>
+                            <div class="info-value" id="profile-detail-name">...</div>
+                            
+                            <div class="info-label">Place:</div>
+                            <div class="info-value" id="profile-detail-place">...</div>
+                            
+                            <div class="info-label">Date of Birth:</div>
+                            <div class="info-value" id="profile-detail-dob">...</div>
+                            
+                            <div class="info-label">WhatsApp:</div>
+                            <div class="info-value text-primary" id="profile-detail-whatsapp">...</div>
+                            
+                            <div class="info-label">Father's Name:</div>
+                            <div class="info-value" id="profile-detail-father-name">...</div>
+                            
+                            <div class="info-label">Father's Job:</div>
+                            <div class="info-value" id="profile-detail-father-job">...</div>
+                            
+                            <div class="info-label">Mother's Name:</div>
+                            <div class="info-value" id="profile-detail-mother-name">...</div>
+                            
+                            <div class="info-label">Mother's Job:</div>
+                            <div class="info-value" id="profile-detail-mother-job">...</div>
+                            
+                            <div class="info-label">Aadhaar No:</div>
+                            <div class="info-value" id="profile-detail-aadhaar">...</div>
+                            
+                            <div class="info-label">Address:</div>
+                            <div class="info-value" id="profile-detail-address">...</div>
+                            
+                            <div class="info-label">Email:</div>
+                            <div class="info-value text-primary" id="profile-detail-email">...</div>
+                        </div>
+                    </div>
+
+                    <div class="profile-tabs mt-24">
+                        <button class="tab-btn">Courses</button>
+                        <button class="tab-btn active">Documents</button>
+                        <button class="tab-btn">Feedback</button>
+                    </div>
+
+                    <div class="profile-tab-content mt-24">
+                        <table class="profile-data-table">
+                            <thead>
+                                <tr>
+                                    <th class="col-no">№</th>
+                                    <th>Name <i class="fa-solid fa-chevron-down ml-1"></i></th>
+                                    <th>Extension <i class="fa-solid fa-chevron-down ml-1"></i></th>
+                                    <th>Uploaded <i class="fa-solid fa-chevron-down ml-1"></i></th>
+                                    <th class="col-action"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="profile-documents-tbody">
+                                <tr>
+                                    <td>01</td>
+                                    <td>Agreement No. 1911H80/1911H81</td>
+                                    <td>pdf</td>
+                                    <td>02.10.2021</td>
+                                    <td><button class="profile-doc-delete-btn" title="Delete Document" aria-label="Delete Document"><i class="fa-regular fa-trash-can"></i></button></td>
+                                </tr>
+                                <tr>
+                                    <td>02</td>
+                                    <td>Agreement No. 1911H82/1911H83</td>
+                                    <td>pdf</td>
+                                    <td>02.10.2021</td>
+                                    <td><button class="profile-doc-delete-btn" title="Delete Document" aria-label="Delete Document"><i class="fa-regular fa-trash-can"></i></button></td>
+                                </tr>
+                                <tr>
+                                    <td>03</td>
+                                    <td>Data Scientist Course Certificate</td>
+                                    <td>pdf</td>
+                                    <td>04.10.2021</td>
+                                    <td><button class="profile-doc-delete-btn" title="Delete Document" aria-label="Delete Document"><i class="fa-regular fa-trash-can"></i></button></td>
+                                </tr>
+                                <tr>
+                                    <td>04</td>
+                                    <td>Supplementary Agreement No. 1/21</td>
+                                    <td>xls</td>
+                                    <td>04.10.2021</td>
+                                    <td><button class="profile-doc-delete-btn" title="Delete Document" aria-label="Delete Document"><i class="fa-regular fa-trash-can"></i></button></td>
+                                </tr>
+                                <tr>
+                                    <td>05</td>
+                                    <td>Contract for the provision of paid educational services</td>
+                                    <td>docx</td>
+                                    <td>05.10.2021</td>
+                                    <td><button class="profile-doc-delete-btn" title="Delete Document" aria-label="Delete Document"><i class="fa-regular fa-trash-can"></i></button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div class="upload-dropzone mt-24">
+                            <i class="fa-solid fa-plus text-primary profile-action-icon"></i> Drag and drop a file here to upload
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Verse Logging Modal -->
+    <div id="verse-logging-modal" class="modal-overlay d-none">
+        <div class="modal-content glass-panel modal-sm">
+            <div class="modal-header">
+                <h2 class="m-0" id="verse-modal-title">Log Reading</h2>
+                <button type="button" class="close-modal-btn" id="close-verse-modal" aria-label="Close modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body mt-20">
+                <input type="hidden" id="verse-target-input">
+                <div class="d-flex gap-10 mb-20">
+                    <div class="flex-1">
+                        <label>Start Surah</label>
+                        <select id="verse-start-surah" class="form-control mt-1" title="Select Start Surah"></select>
+                    </div>
+                    <div class="flex-1">
+                        <label>Start Ayah</label>
+                        <input type="number" id="verse-start-ayah" class="form-control mt-1" title="Enter Start Ayah" min="1" value="1">
+                    </div>
+                </div>
+                <div class="d-flex gap-10 mb-20">
+                    <div class="flex-1">
+                        <label>End Surah</label>
+                        <select id="verse-end-surah" class="form-control mt-1" title="Select End Surah"></select>
+                    </div>
+                    <div class="flex-1">
+                        <label>End Ayah</label>
+                        <input type="number" id="verse-end-ayah" class="form-control mt-1" title="Enter End Ayah" min="1" value="1">
+                    </div>
+                </div>
+                
+                <div class="bg-gray-light verse-modal-calc-box">
+                    <span class="verse-modal-calc-label">Total Reading: </span>
+                    <span id="verse-page-calc" class="badge bg-gold text-secondary verse-modal-calc-badge">0 Pages</span>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary-outline w-100" id="cancel-verse-btn">Cancel</button>
+                    <button type="button" class="btn btn-primary w-100" id="save-verse-btn">Save to Log</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add Student Modal -->
+    <div id="add-student-modal" class="modal-overlay d-none">
+        <div class="modal-content glass-panel">
+            <div class="modal-header">
+                <h2 class="m-0">Add New Student</h2>
+                <button type="button" class="close-modal-btn" id="close-student-modal" aria-label="Close modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="add-student-form" class="mt-20">
+                <div class="form-row">
+                    <div class="form-group flex-1">
+                        <label>Full Name</label>
+                        <input type="text" id="new-student-name" class="form-control" placeholder="e.g. Abdullah Khan" title="New Student Name" required>
+                    </div>
+                    <div class="form-group flex-1">
+                        <label>Batch</label>
+                        <select id="new-student-batch" class="form-control" title="Batch" required>
+                            <option value="1st Batch">1st Batch</option>
+                            <option value="2nd Batch">2nd Batch</option>
+                            <option value="3rd Batch">3rd Batch</option>
+                            <option value="Hifz">Hifz</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group flex-1">
+                        <label>Place</label>
+                        <input type="text" id="new-student-place" class="form-control" title="Place">
+                    </div>
+                    <div class="form-group flex-1">
+                        <label>WhatsApp Number</label>
+                        <input type="text" id="new-student-whatsapp" class="form-control" title="WhatsApp Number">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group flex-1">
+                        <label>Date of Birth</label>
+                        <input type="date" id="new-student-dob" class="form-control" title="Date of Birth">
+                    </div>
+                    <div class="form-group flex-1">
+                        <label>Aadhaar Number</label>
+                        <input type="text" id="new-student-aadhaar" class="form-control" title="Aadhaar Number">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group flex-1">
+                        <label>Father's Name</label>
+                        <input type="text" id="new-student-father-name" class="form-control" title="Father's Name">
+                    </div>
+                    <div class="form-group flex-1">
+                        <label>Father's Job</label>
+                        <input type="text" id="new-student-father-job" class="form-control" title="Father's Job">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group flex-1">
+                        <label>Mother's Name</label>
+                        <input type="text" id="new-student-mother-name" class="form-control" title="Mother's Name">
+                    </div>
+                    <div class="form-group flex-1">
+                        <label>Mother's Job</label>
+                        <input type="text" id="new-student-mother-job" class="form-control" title="Mother's Job">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group flex-1">
+                        <label>Email Address</label>
+                        <input type="email" id="new-student-email" class="form-control" title="Email Address">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group flex-1">
+                        <label>Home Address</label>
+                        <input type="text" id="new-student-address" class="form-control" title="Home Address">
+                    </div>
+                </div>
+                <div class="form-actions mt-24">
+                    <button type="button" class="btn btn-secondary-outline w-100" id="cancel-student-btn">Cancel</button>
+                    <button type="submit" class="btn btn-primary w-100">Add Student</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Student Modal -->
+    <div id="edit-student-modal" class="modal-overlay d-none">
+        <div class="modal-content glass-panel">
+            <div class="modal-header">
+                <h2 class="m-0">Edit Student</h2>
+                <button type="button" class="close-modal-btn" id="close-edit-student-modal" aria-label="Close modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="edit-student-form" class="mt-20">
+                <input type="hidden" id="edit-student-id" title="Student ID">
+                <div class="form-row">
+                    <div class="form-group flex-1">
+                        <label for="edit-student-name">Full Name</label>
+                        <input type="text" id="edit-student-name" class="form-control" title="Full Name" placeholder="e.g. John Doe" required>
+                    </div>
+                    <div class="form-group flex-1">
+                        <label>Batch</label>
+                        <select id="edit-student-batch" class="form-control" title="Batch" required>
+                            <option value="1st Batch">1st Batch</option>
+                            <option value="2nd Batch">2nd Batch</option>
+                            <option value="3rd Batch">3rd Batch</option>
+                            <option value="Hifz">Hifz</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group flex-1">
+                        <label>Current Juz</label>
+                        <input type="number" id="edit-student-juz" class="form-control" title="Current Juz" required min="1" max="30">
+                    </div>
+                    <div class="form-group flex-1">
+                        <label>Date of Birth</label>
+                        <input type="date" id="edit-student-dob" class="form-control" title="Date of Birth">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group flex-1">
+                        <label>Place</label>
+                        <input type="text" id="edit-student-place" class="form-control" title="Place">
+                    </div>
+                    <div class="form-group flex-1">
+                        <label>WhatsApp Number</label>
+                        <input type="text" id="edit-student-whatsapp" class="form-control" title="WhatsApp Number">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group flex-1">
+                        <label>Father's Name</label>
+                        <input type="text" id="edit-student-father-name" class="form-control" title="Father's Name">
+                    </div>
+                    <div class="form-group flex-1">
+                        <label>Father's Job</label>
+                        <input type="text" id="edit-student-father-job" class="form-control" title="Father's Job">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group flex-1">
+                        <label>Mother's Name</label>
+                        <input type="text" id="edit-student-mother-name" class="form-control" title="Mother's Name">
+                    </div>
+                    <div class="form-group flex-1">
+                        <label>Mother's Job</label>
+                        <input type="text" id="edit-student-mother-job" class="form-control" title="Mother's Job">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group flex-1">
+                        <label>Aadhaar Number</label>
+                        <input type="text" id="edit-student-aadhaar" class="form-control" title="Aadhaar Number">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group flex-1">
+                        <label>Email Address</label>
+                        <input type="email" id="edit-student-email" class="form-control" title="Email Address">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group flex-1">
+                        <label>Home Address</label>
+                        <input type="text" id="edit-student-address" class="form-control" title="Home Address">
+                    </div>
+                </div>
+                <div class="form-actions mt-24">
+                    <button type="button" class="btn btn-secondary-outline w-100" id="cancel-edit-student-btn">Cancel</button>
+                    <button type="submit" class="btn btn-primary w-100">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Script -->
+    <script type="module" src="/tracker.js"></script>
+</body>
+</html>
