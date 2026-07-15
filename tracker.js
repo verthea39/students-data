@@ -393,6 +393,18 @@ const renderAttendanceView = () => {
     // Filter existing logs for the selected date
     const logsForDate = AppState.logs.filter(l => l.date && l.date.startsWith(contextDate));
     
+    // Move students with marked attendance to the bottom
+    sorted.sort((a, b) => {
+        const logA = logsForDate.find(l => l.studentId === a.id);
+        const logB = logsForDate.find(l => l.studentId === b.id);
+        const hasA = logA && (logA.attendance === 'Present' || logA.attendance === 'Absent');
+        const hasB = logB && (logB.attendance === 'Present' || logB.attendance === 'Absent');
+        
+        if (hasA && !hasB) return 1;
+        if (!hasA && hasB) return -1;
+        return a.id.localeCompare(b.id);
+    });
+    
     sorted.forEach(student => {
         const existingLog = logsForDate.find(l => l.studentId === student.id);
         const currentStatus = existingLog ? existingLog.attendance : '';
@@ -462,8 +474,10 @@ const renderAttendanceView = () => {
                     if (existingLogIdx >= 0) {
                         AppState.logs[existingLogIdx].attendance = val;
                         if (isSupabaseConfigured()) {
-                            const { error } = await supabase.from('logs').update({ attendance: val }).eq('id', AppState.logs[existingLogIdx].id);
-                            if (error) throw error;
+                            try {
+                                const { error } = await supabase.from('logs').update({ attendance: val }).eq('id', AppState.logs[existingLogIdx].id);
+                                if (error) console.error("Supabase update error:", error);
+                            } catch(e) { console.error("Supabase network error:", e); }
                         }
                     } else if (val !== '') {
                         const newId = `LOG-${Date.now()}-${Math.floor(Math.random()*10000)}`;
@@ -480,18 +494,20 @@ const renderAttendanceView = () => {
                         };
                         AppState.logs.push(newLog);
                         if (isSupabaseConfigured()) {
-                            const { error } = await supabase.from('logs').insert([{
-                                id: newLog.id,
-                                student_id: newLog.studentId,
-                                date: newLog.date,
-                                attendance: newLog.attendance,
-                                sabaq: newLog.sabaq,
-                                rating: newLog.rating,
-                                sabaqi: newLog.sabaqi,
-                                manzil: newLog.manzil,
-                                remarks: newLog.remarks
-                            }]);
-                            if (error) throw error;
+                            try {
+                                const { error } = await supabase.from('logs').insert([{
+                                    id: newLog.id,
+                                    student_id: newLog.studentId,
+                                    date: newLog.date,
+                                    attendance: newLog.attendance,
+                                    sabaq: newLog.sabaq,
+                                    rating: newLog.rating,
+                                    sabaqi: newLog.sabaqi,
+                                    manzil: newLog.manzil,
+                                    remarks: newLog.remarks
+                                }]);
+                                if (error) console.error("Supabase insert error:", error);
+                            } catch(e) { console.error("Supabase network error:", e); }
                         }
                     }
                     
@@ -500,7 +516,7 @@ const renderAttendanceView = () => {
                     renderAttendanceView(); // immediately update the history view
                 } catch (error) {
                     console.error("Attendance update error:", error);
-                    alert("Failed to update attendance. Please check your connection or database.");
+                    alert("Failed to update attendance: " + (error.message || error.details || JSON.stringify(error)));
                     renderAttendanceView(); // restore visual state
                 }
             });
@@ -597,7 +613,7 @@ document.getElementById('save-attendance-btn')?.addEventListener('click', async 
             }
         } catch(e) {
             console.error(e);
-            alert("Failed to save to database. Check connection.");
+            alert("Failed to save to database: " + (e.message || e.details || JSON.stringify(e)));
             return;
         }
     }
